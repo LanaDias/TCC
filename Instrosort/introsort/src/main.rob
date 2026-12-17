@@ -1,0 +1,234 @@
+use math.random16;
+
+// Troca dois elementos
+void trocar(int16[] v, int16 i, int16 j) {
+    aux = v[i];
+    v[i] = v[j];
+    v[j] = aux;
+}
+
+// Insertion Sort
+void insertionSort(int16[] v, int16 inicio, int16 fim) {
+    i = inicio + int16(1);
+
+    while i <= fim {
+        chave = v[i];
+        j = i - int16(1);
+
+        while j >= inicio and v[j] > chave {
+            v[j + int16(1)] = v[j];
+            j--;
+        }
+
+        v[j + int16(1)] = chave;
+        i++;
+    }
+}
+
+// Organiza o MaxHeap
+void organizarMaxHeap(int16[] v, int16 inicio, int16 tamanho, int16 raiz) {
+    maior = raiz; // nó pai (elemento atual) 
+    esquerda = int16(2) * raiz + int16(1); //filho esquerdo 
+    direita = int16(2) * raiz + int16(2); // filho direito 
+
+    if esquerda < tamanho and v[inicio + esquerda] > v[inicio + maior] {
+        maior = esquerda;
+    }
+
+    if direita < tamanho and v[inicio + direita] > v[inicio + maior] {
+        maior = direita;
+    }
+
+    //Se algum filho for maior que a raiz, ocorre uma troca.
+    if maior != raiz {
+        trocar(v, inicio + raiz, inicio + maior);
+        organizarMaxHeap(v, inicio, tamanho, maior);
+    }
+}
+
+// HeapSort
+void heapSort(int16[] v, int16 inicio, int16 fim) {
+    tamanho = fim - inicio + int16(1);
+    i = tamanho / int16(2);
+
+    //ordena lado esquerdo
+    while i > int16(0) {
+        i--;
+        organizarMaxHeap(v, inicio, tamanho, i);
+    }
+
+    i = tamanho - int16(1);
+    //ordena lado direito 
+    while i > int16(0) {
+        trocar(v, inicio, inicio + i);
+        organizarMaxHeap(v, inicio, i, int16(0));
+        i--;
+    }
+}
+
+// Mediana de três
+int16 medianaDeTres(int16 a, int16 b, int16 c) {
+    if a <= b and b <= c {
+        return b;
+    }
+
+    if c <= b and b <= a {
+        return b;
+    }
+
+    if b <= a and a <= c {
+        return a;
+    }
+
+    if c <= a and a <= b {
+        return a;
+    }
+
+    return c;
+}
+
+// Particionamento
+int16 particionar(int16[] v, int16 inicio, int16 fim) {
+    meio = inicio + (fim - inicio) / int16(2);
+    pivo = medianaDeTres(v[inicio], v[meio], v[fim]);
+
+    i = inicio;
+    j = fim;
+
+    while i <= j {
+        while i <= fim and v[i] < pivo {
+            i++;
+        }
+
+        while j >= inicio and v[j] > pivo {
+            j--;
+        }
+
+        if i <= j {
+            trocar(v, i, j);
+            i++;
+            j--;
+        }
+    }
+
+    return i;
+}
+
+// Introsort auxiliar
+void introsortAuxiliar(int16[] v, int16 inicio, int16 fim, int16 profundidade) {
+    if fim - inicio + int16(1) < int16(8) {
+        return;  //usa insertion sort
+    }
+
+    if profundidade == int16(0) {
+        heapSort(v, inicio, fim);
+        return;
+    }
+
+    indicePivo = particionar(v, inicio, fim);
+
+    if inicio < indicePivo - int16(1) {
+        introsortAuxiliar(v, inicio, indicePivo - int16(1), profundidade - int16(1));
+    }
+
+    if indicePivo < fim {
+        introsortAuxiliar(v, indicePivo, fim, profundidade - int16(1));
+    }
+}
+
+// Introsort principal
+void introsort(int16[] v, int16 tamanho) {
+    profundidade = int16(0);
+    auxiliar = tamanho;
+
+    while auxiliar > int16(1) {
+        auxiliar = auxiliar >> 1; //calcular a profundidade = 2 * log2(tamanho);
+        profundidade++;
+    }
+
+    profundidade = profundidade * int16(2);
+
+    introsortAuxiliar(v, int16(0), tamanho - int16(1), profundidade);
+
+    insertionSort(v, int16(0), tamanho - int16(1));
+}
+
+// Gera vetor crescente
+void gerarCrescente(int16[] v, int16 tamanho) {
+    i = int16(0);
+
+    while i < tamanho {
+        v[i] = i;
+        i++;
+    }
+}
+
+// Gera vetor decrescente
+void gerarDecrescente(int16[] v, int16 tamanho) {
+    i = int16(0);
+
+    while i < tamanho {
+        v[i] = tamanho - i;
+        i++;
+    }
+}
+
+// Gera vetor aleatório
+void gerarAleatorio(int16[] v, int16 tamanho) {
+    i = int16(0);
+
+    while i < tamanho {
+        v[i] = random16() % tamanho;
+        i++;
+    }
+}
+
+// Verifica ordenação
+int16 verificarOrdenacao(int16[] v, int16 tamanho) {
+    i = int16(1);
+
+    while i < tamanho {
+        if v[i] < v[i - int16(1)] {
+            //Se encontrar um elemento menor que o anterior, retorna 0.
+            return int16(0);
+        }
+
+        i++;
+    }
+
+    //Se tudo estiver correto, retorna 1.
+    return int16(1);
+}
+
+// Programa principal
+int16 main() {
+    tamanho = int16(10);
+    dados = {int16(0):10};
+
+    
+    // TESTE 1 - CRESCENTE
+    gerarCrescente(dados, tamanho);
+    
+    introsort(dados, tamanho);
+    
+    if verificarOrdenacao(dados, tamanho) == int16(0) {
+            return int16(1);
+        }
+        
+        // //TESTE 2 - DECRESCENTE
+        // gerarDecrescente(dados, tamanho);
+        // introsort(dados, tamanho);
+        // if verificarOrdenacao(dados, tamanho) == int16(0) {
+        //     return int16(2);
+        // }
+        
+        // // TESTE 3 - ALEATÓRIO
+        // gerarAleatorio(dados, tamanho);
+        // introsort(dados, tamanho);
+    
+        // if verificarOrdenacao(dados, tamanho) == int16(0) {
+        //     return int16(3);
+        // }
+
+    return int16(0);
+}

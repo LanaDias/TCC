@@ -1,0 +1,13 @@
+.platformio/penv/
+.pio/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.bak
+*Zone.Identifier
+.platformio/
+.pio/
+.vscode/
+*.bak
+*Zone.Identifier
